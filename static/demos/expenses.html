@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expense Tracker</title>
+<link rel="stylesheet" href="demo.css"><script src="demo.js"></script></head><body>
+<h1>💰 Expense Tracker</h1>
+<div class="card stats"><div><span class="mut">Income</span><b class="pos" id="i"></b></div><div><span class="mut">Expenses</span><b class="neg" id="e"></b></div><div><span class="mut">Balance</span><b id="b"></b></div></div>
+<div class="card"><form id="f" class="row"><input id="d" placeholder="Description" maxlength="60" required><input id="a" type="number" min="1" step="any" placeholder="Amount (Rs)" required>
+<select id="y"><option value="in">Income</option><option value="ex" selected>Expense</option></select><select id="c"><option>Food</option><option>Transport</option><option>Study</option><option>Bills</option><option>Other</option></select><button>Add</button></form></div>
+<div class="card"><b>Spending by category</b><div id="cat" style="margin-top:8px"></div></div>
+<div class="card"><ul id="l"></ul></div>
+<script>
+let T=store.get('demo_exp',[]);const $=i=>document.getElementById(i),R=n=>'Rs '+Math.round(n).toLocaleString();
+function render(){store.set('demo_exp',T);const s=t=>T.filter(x=>x.y===t).reduce((a,x)=>a+x.a,0),I=s('in'),E=s('ex');
+$('i').textContent=R(I);$('e').textContent=R(E);$('b').textContent=R(I-E);$('b').className=I-E<0?'neg':'pos';
+const g={};T.filter(x=>x.y==='ex').forEach(x=>g[x.c]=(g[x.c]||0)+x.a);
+$('cat').innerHTML=Object.keys(g).length?Object.entries(g).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span class="sp"></span><span class="mut">${R(v)}</span></div><div class="bar"><i style="width:${v/E*100}%"></i></div>`).join(''):'<span class="mut">No expenses yet.</span>';
+$('l').innerHTML=T.length?T.map(x=>`<li><span class="sp">${esc(x.d)}<br><span class="mut">${esc(x.c)}</span></span><b class="${x.y==='in'?'pos':'neg'}">${x.y==='in'?'+':'-'}${R(x.a)}</b><button class="x" data-x="${x.id}" aria-label="Delete">×</button></li>`).join(''):'<li class="mut">Add your first transaction above.</li>'}
+$('f').onsubmit=e=>{e.preventDefault();const a=parseFloat($('a').value);if(a>0){T.unshift({id:Date.now(),d:$('d').value.trim(),a,y:$('y').value,c:$('c').value});$('f').reset();render()}};
+$('l').onclick=e=>{if(e.target.dataset.x){T=T.filter(x=>x.id!=e.target.dataset.x);render()}};render();
+</script></body></html>

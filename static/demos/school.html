@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>School Management System</title><link rel="stylesheet" href="demo.css"><script src="demo.js"></script><script src="sys.js"></script></head><body><div id="app"></div><script>const grade=m=>m>=85?'A+':m>=75?'A':m>=65?'B':m>=50?'C':m>=40?'D':'F',pays={status:'Pending'};
+runSystem({id:'school',title:'🏫 School Management System',
+tabs:[
+ {key:'students',name:'Students',one:'student',icon:'🎓',label:'name',fields:[{k:'name',l:'Name',req:1},{k:'cls',l:'Class',o:['6','7','8','9','10']},{k:'guardian',l:'Guardian phone',req:1}],cols:['name','cls','guardian']},
+ {key:'teachers',name:'Teachers',one:'teacher',icon:'👩‍🏫',label:'name',fields:[{k:'name',l:'Name',req:1},{k:'subject',l:'Subject',o:['Maths','English','Science','Urdu','Computer']},{k:'phone',l:'Phone'}],cols:['name','subject','phone']},
+ {key:'attendance',name:'Attendance',one:'attendance record',icon:'📅',label:'date',fields:[{k:'student',l:'Student',ref:'students'},{k:'date',l:'Date',t:'date',d:'today',req:1},{k:'status',l:'Status',o:['Present','Absent','Leave']}],cols:['student','date','status']},
+ {key:'results',name:'Results',one:'result',icon:'📝',label:'subject',fields:[{k:'student',l:'Student',ref:'students'},{k:'subject',l:'Subject',o:['Maths','English','Science','Urdu','Computer']},{k:'marks',l:'Marks (0-100)',t:'number',max:100,req:1}],cols:['student','subject','marks',{l:'Grade',f:r=>grade(r.marks)}]},
+ {key:'fees',name:'Fees',one:'fee record',icon:'💳',label:'month',fields:[{k:'student',l:'Student',ref:'students'},{k:'month',l:'Month',o:['January','February','March','April','May','June','July','August','September','October','November','December']},{k:'amount',l:'Amount (Rs)',t:'number',m:1,req:1},{k:'status',l:'Status',o:['Pending','Paid']}],cols:['student','month','amount','status'],
+  acts:[{l:'Mark paid',show:r=>r.status!=='Paid',f:r=>{r.status='Paid';return 'Fee marked as paid.'}}]}
+],
+stats:D=>[['Students',D.students.length],['Teachers',D.teachers.length],['Present today',D.attendance.filter(a=>a.date===today()&&a.status==='Present').length],['Fees pending',Rs(sum(D.fees.filter(f=>f.status!=='Paid'),f=>f.amount))]],
+seed:{students:[{name:'Ayesha Khan',cls:'9',guardian:'0300-1112233'},{name:'Hassan Ali',cls:'10',guardian:'0301-2223344'},{name:'Fatima Noor',cls:'8',guardian:'0302-3334455'},{name:'Usman Tariq',cls:'7',guardian:'0303-4445566'}],
+ teachers:[{name:'Ms. Sadia',subject:'Maths',phone:'0310-1111111'},{name:'Mr. Imran',subject:'Computer',phone:'0311-2222222'},{name:'Ms. Hina',subject:'English',phone:'0312-3333333'}],
+ attendance:[{student:1,date:today(),status:'Present'},{student:2,date:today(),status:'Present'},{student:3,date:today(),status:'Absent'},{student:4,date:today(),status:'Leave'}],
+ results:[{student:1,subject:'Maths',marks:88},{student:1,subject:'English',marks:72},{student:2,subject:'Computer',marks:93},{student:3,subject:'Science',marks:58}],
+ fees:[{student:1,month:'November',amount:3500,status:'Paid'},{student:2,month:'November',amount:4000,status:'Pending'},{student:3,month:'November',amount:3000,status:'Pending'}]}});
+</script></body></html>

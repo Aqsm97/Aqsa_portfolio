@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weather App</title>
+<link rel="stylesheet" href="demo.css"><script src="demo.js"></script></head><body>
+<h1>🌤️ Weather App</h1>
+<div class="card"><form id="f" class="row"><input id="q" value="Sargodha" placeholder="Search a city" required><button>Search</button></form></div>
+<div id="out" class="card mut">Loading...</div>
+<p class="mut">Live data from the free Open-Meteo API (internet required).</p>
+<script>
+const $=i=>document.getElementById(i);
+function w(c){if(c===0)return['Clear sky','☀️'];if(c<3)return['Partly cloudy','⛅'];if(c===3)return['Overcast','☁️'];if(c<50)return['Fog','🌫️'];if(c<60)return['Drizzle','🌦️'];if(c<70)return['Rain','🌧️'];if(c<80)return['Snow','❄️'];if(c<90)return['Showers','🌧️'];return['Thunderstorm','⛈️']}
+async function load(q){const o=$('out');o.className='card mut';o.textContent='Loading...';
+try{const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q))).json();
+if(!g.results)throw new Error('nf');const p=g.results[0];
+const r=await(await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5')).json();
+const c=r.current,k=w(c.weather_code);o.className='card';
+o.innerHTML=`<div class="mut">${esc(p.name)}${p.country?', '+esc(p.country):''}</div><div class="big">${k[1]} ${Math.round(c.temperature_2m)}°C</div><div>${k[0]}</div><div class="mut">Humidity ${c.relative_humidity_2m}% · Wind ${c.wind_speed_10m} km/h</div>
+<div class="days">${r.daily.time.map((d,i)=>`<div><div class="mut">${new Date(d).toLocaleDateString(undefined,{weekday:'short'})}</div><div>${w(r.daily.weather_code[i])[1]}</div><b>${Math.round(r.daily.temperature_2m_max[i])}°</b> <span class="mut">${Math.round(r.daily.temperature_2m_min[i])}°</span></div>`).join('')}</div>`}
+catch(e){o.textContent=e.message==='nf'?'City not found. Try another name.':'Could not load weather. Check your internet connection.'}}
+$('f').onsubmit=e=>{e.preventDefault();load($('q').value.trim())};load('Sargodha');
+</script></body></html>

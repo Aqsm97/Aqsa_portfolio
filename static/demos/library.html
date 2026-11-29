@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Management System</title><link rel="stylesheet" href="demo.css"><script src="demo.js"></script><script src="sys.js"></script></head><body><div id="app"></div><script>const fine=r=>r.status==='Returned'?(r.fine||0):Math.max(0,Math.floor((new Date(today())-new Date(r.due))/864e5))*10;
+runSystem({id:'library',title:'📚 Library Management System',
+tabs:[
+ {key:'books',name:'Books',one:'book',icon:'📖',label:'title',fields:[{k:'title',l:'Title',req:1},{k:'author',l:'Author',req:1},{k:'category',l:'Category',o:['Programming','Science','Fiction','History']},{k:'copies',l:'Copies',t:'number',req:1}],
+  cols:['title','author','category','copies',{l:'Available',f:(r,D)=>r.copies-D.issues.filter(i=>i.book===r.id&&i.status==='Issued').length}]},
+ {key:'members',name:'Members',one:'member',icon:'🪪',label:'name',fields:[{k:'name',l:'Name',req:1},{k:'phone',l:'Phone',req:1}],cols:['name','phone']},
+ {key:'issues',name:'Issue / Return',one:'issue',icon:'🔁',label:'issued',fields:[{k:'book',l:'Book',ref:'books'},{k:'member',l:'Member',ref:'members'},{k:'issued',l:'Issued on',t:'date',d:'today',req:1},{k:'due',l:'Due date',t:'date',d:'+14',req:1},{k:'status',l:'Status',o:['Issued','Returned']}],
+  cols:['book','member','issued','due','status',{l:'Fine',f:r=>Rs(fine(r))}],
+  check:(r,D,eid)=>{if(r.status!=='Issued')return '';const b=D.books.find(x=>x.id===r.book);return b&&D.issues.filter(i=>i.book===r.book&&i.status==='Issued'&&i.id!==eid).length>=b.copies?'No copies of this book are available right now.':''},
+  acts:[{l:'Return book',show:r=>r.status!=='Returned',f:r=>{r.fine=fine(r);r.status='Returned';return 'Book returned. Fine: '+Rs(r.fine)}}]}
+],
+stats:D=>[['Books (copies)',sum(D.books,b=>b.copies)],['Members',D.members.length],['Issued now',D.issues.filter(i=>i.status==='Issued').length],['Overdue',D.issues.filter(i=>i.status==='Issued'&&i.due<today()).length],['Fines collected',Rs(sum(D.issues.filter(i=>i.status==='Returned'),i=>i.fine||0))]],
+seed:{books:[{title:'Python Crash Course',author:'Eric Matthes',category:'Programming',copies:3},{title:'Database System Concepts',author:'Silberschatz',category:'Programming',copies:2},{title:'A Brief History of Time',author:'Stephen Hawking',category:'Science',copies:1},{title:'The Alchemist',author:'Paulo Coelho',category:'Fiction',copies:2}],
+ members:[{name:'Ayesha Khan',phone:'0300-1112233'},{name:'Hassan Ali',phone:'0301-2223344'},{name:'Fatima Noor',phone:'0302-3334455'}],
+ issues:[{book:1,member:1,issued:today(-20),due:today(-6),status:'Issued'},{book:3,member:2,issued:today(-3),due:today(11),status:'Issued'},{book:4,member:3,issued:today(-25),due:today(-11),status:'Returned',fine:30}]}});
+</script></body></html>

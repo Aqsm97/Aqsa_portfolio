@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz App</title><link rel="stylesheet" href="demo.css"><script src="demo.js"></script></head><body>
+<h1>🧠 Quiz App</h1><div id="app"></div>
+<script>
+const $=i=>document.getElementById(i),app=$('app'),SEC=20;
+const Q={'Python':[['What does print(type([])) show?',["<class 'list'>","<class 'tuple'>","<class 'dict'>","<class 'set'>"],0],['Which keyword defines a function?',['func','def','function','lambda only'],1],['Which of these is immutable?',['list','dict','tuple','set'],2],['What is len("Aqsa")?',['3','5','Error','4'],3],['How does a Python comment start?',['#','//','<!--','/*'],0],['Which function returns the length of a list?',['size','len','count','length'],1]],
+'HTML & CSS':[['Which tag makes the largest heading?',['<head>','<h6>','<h1>','<title>'],2],['Which CSS property changes text colour?',['font-color','text-style','color','fill'],2],['Which tag creates a link?',['<a>','<link>','<href>','<url>'],0],['Which Flexbox property centres items horizontally?',['align-items','justify-content','float','position'],1],['Which attribute gives an image alternative text?',['title','src','alt','name'],2],['What does HTML stand for?',['Hyper Text Markup Language','High Tech Modern Language','Hyperlinks and Text Mark Language','Home Tool Markup Language'],0]],
+'JavaScript':[['Which keyword declares a constant?',['var','let','const','static'],2],['What does typeof null return?',['"null"','"object"','"undefined"','"number"'],1],['Which method adds an item to the end of an array?',['push()','pop()','shift()','add()'],0],['What does === check?',['Value only','Type only','Value and type','Assignment'],2],['How do you select an element by id?',['document.query(id)','document.getElementById()','getElement()','select#id'],1],['What does JSON.parse() do?',['Object to string','String to object','Deletes JSON','Sorts JSON'],1]],
+'MySQL':[['Which command retrieves data?',['GET','FETCH','SELECT','OPEN'],2],['Which command removes rows?',['DROP ROW','DELETE','REMOVE','CUT'],1],['What uniquely identifies each row?',['Foreign key','Index','Primary key','View'],2],['Which clause combines rows from two tables?',['MERGE','JOIN','UNITE','LINK'],1],['Which clause filters rows?',['WHERE','ORDER BY','GROUP','LIMIT'],0],['What does COUNT(*) return?',['Sum of values','Number of rows','Largest value','Column names'],1]]};
+let cat,i,score,wrong,left,tm,locked;const best=()=>store.get('demo_quiz_best',{});
+function home(){clearInterval(tm);const b=best();app.innerHTML='<p class="mut">Choose a topic. 6 questions, 20 seconds each.</p><div class="cats" id="cats"></div>';
+  $('cats').innerHTML=Object.keys(Q).map(k=>`<button class="g" data-c="${esc(k)}"><b>${esc(k)}</b><br><span class="mut">Best: ${b[k]!=null?b[k]+'/6':'—'}</span></button>`).join('');
+  $('cats').onclick=e=>{const x=e.target.closest('[data-c]');if(x)start(x.dataset.c)}}
+function start(c){cat=c;i=0;score=0;wrong=[];show()}
+function show(){locked=false;left=SEC;const q=Q[cat][i];
+  app.innerHTML=`<div class="card"><div class="row"><b>${esc(cat)}</b><span class="sp"></span><span class="mut">Question ${i+1}/${Q[cat].length}</span><b id="tm">${SEC}s</b></div><div class="bar"><i id="pb" style="width:100%"></i></div><h2 id="qq" style="font-size:1.1rem;margin:10px 0"></h2><div id="opts" style="display:grid;gap:8px"></div><div class="row" style="margin-top:12px"><span class="mut" id="fb"></span><span class="sp"></span><button id="nx" style="display:none">Next</button></div></div>`;
+  $('qq').textContent=q[0];q[1].forEach((t,k)=>{const b=document.createElement('button');b.className='g opt';b.textContent=t;b.onclick=()=>pick(k);$('opts').append(b)});
+  clearInterval(tm);tm=setInterval(()=>{left--;$('tm').textContent=left+'s';$('pb').style.width=left/SEC*100+'%';if(left<=0)pick(-1)},1000)}
+function pick(k){if(locked)return;locked=true;clearInterval(tm);const q=Q[cat][i],a=q[2];
+  [...$('opts').children].forEach((b,j)=>{b.disabled=true;if(j===a)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
+  if(k===a){score++;$('fb').textContent='✔ Correct!'}else{wrong.push([q[0],q[1][a]]);$('fb').textContent=k<0?'⏰ Time is up. Answer: '+q[1][a]:'✘ Wrong. Answer: '+q[1][a]}
+  $('nx').style.display='';$('nx').textContent=i+1<Q[cat].length?'Next':'See result';$('nx').onclick=()=>{i++;i<Q[cat].length?show():end()}}
+function end(){const n=Q[cat].length,b=best();if(b[cat]==null||score>b[cat]){b[cat]=score;store.set('demo_quiz_best',b)}
+  app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${score}/${n}</div><div>${Math.round(score/n*100)}% · ${score===n?'Perfect! 🏆':score>=n*.7?'Great job! 👏':score>=n*.4?'Good try, keep practising.':'Keep learning, you will improve!'}</div></div>`+(wrong.length?'<div class="card"><b>Review</b><ul id="rv"></ul></div>':'')+'<div class="row"><button id="again">Try again</button><button class="g" id="back">Choose topic</button></div>';
+  wrong.forEach(w=>{const li=document.createElement('li');li.textContent=w[0]+' → '+w[1];$('rv').append(li)});$('again').onclick=()=>start(cat);$('back').onclick=home}
+home();
+</script></body></html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hostel Management System</title><link rel="stylesheet" href="demo.css"><script src="demo.js"></script><script src="sys.js"></script></head><body><div id="app"></div><script>const months=['January','February','March','April','May','June','July','August','September','October','November','December'],cm=months[new Date().getMonth()];
+runSystem({id:'hostel',title:'🏨 Hostel Management System',
+tabs:[
+ {key:'rooms',name:'Rooms',one:'room',icon:'🚪',label:'number',fields:[{k:'number',l:'Room no.',req:1},{k:'type',l:'Type',o:['Single','Double','Triple']},{k:'capacity',l:'Capacity',t:'number',req:1},{k:'rent',l:'Monthly rent (Rs)',t:'number',m:1,req:1}],
+  cols:['number','type','capacity','rent',{l:'Occupied',f:(r,D)=>D.residents.filter(x=>x.room===r.id).length+' / '+r.capacity}]},
+ {key:'residents',name:'Residents',one:'resident',icon:'🧑‍🎓',label:'name',fields:[{k:'name',l:'Name',req:1},{k:'phone',l:'Phone',req:1},{k:'room',l:'Room',ref:'rooms'},{k:'joined',l:'Joined on',t:'date',d:'today',req:1}],cols:['name','phone','room','joined'],
+  check:(r,D,eid)=>{const room=D.rooms.find(x=>x.id===r.room),used=D.residents.filter(x=>x.room===r.room&&x.id!==eid).length;return room&&used>=room.capacity?'Room '+room.number+' is full ('+room.capacity+' beds).':''}},
+ {key:'payments',name:'Payments',one:'payment',icon:'💵',label:'month',fields:[{k:'resident',l:'Resident',ref:'residents'},{k:'month',l:'Month',o:months,d:cm},{k:'amount',l:'Amount (Rs)',t:'number',m:1,req:1},{k:'status',l:'Status',o:['Pending','Paid']}],cols:['resident','month','amount','status'],
+  acts:[{l:'Mark paid',show:r=>r.status!=='Paid',f:r=>{r.status='Paid';return 'Payment received.'}}]},
+ {key:'complaints',name:'Complaints',one:'complaint',icon:'🛠️',label:'issue',fields:[{k:'resident',l:'Resident',ref:'residents'},{k:'issue',l:'Issue',req:1},{k:'status',l:'Status',o:['Open','In progress','Resolved']}],cols:['resident','issue','status'],
+  acts:[{l:'Resolve',show:r=>r.status!=='Resolved',f:r=>{r.status='Resolved';return 'Complaint resolved.'}}]}
+],
+stats:D=>{const cap=sum(D.rooms,r=>r.capacity);return[['Rooms',D.rooms.length],['Residents',D.residents.length],['Occupancy',(cap?Math.round(D.residents.length/cap*100):0)+'%'],['Dues pending',Rs(sum(D.payments.filter(p=>p.status!=='Paid'),p=>p.amount))],['Open complaints',D.complaints.filter(c=>c.status!=='Resolved').length]]},
+seed:{rooms:[{number:'101',type:'Double',capacity:2,rent:8000},{number:'102',type:'Single',capacity:1,rent:12000},{number:'103',type:'Triple',capacity:3,rent:6000}],
+ residents:[{name:'Sara Malik',phone:'0300-5551111',room:1,joined:today(-60)},{name:'Maria Aslam',phone:'0301-5552222',room:1,joined:today(-45)},{name:'Iqra Bashir',phone:'0302-5553333',room:2,joined:today(-20)}],
+ payments:[{resident:1,month:cm,amount:8000,status:'Paid'},{resident:2,month:cm,amount:8000,status:'Pending'},{resident:3,month:cm,amount:12000,status:'Pending'}],
+ complaints:[{resident:2,issue:'Ceiling fan not working',status:'Open'},{resident:3,issue:'Water leakage in bathroom',status:'In progress'}]}});
+</script></body></html>
