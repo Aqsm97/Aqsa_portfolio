@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS portfolio_db;
+USE portfolio_db;
+CREATE TABLE IF NOT EXISTS projects (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(100), category VARCHAR(50), icon VARCHAR(10),
+  summary VARCHAR(255), details TEXT, features TEXT, tech VARCHAR(255),
+  link VARCHAR(255), image VARCHAR(255)
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100), email VARCHAR(120), message TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
