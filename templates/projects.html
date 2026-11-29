@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Projects{% endblock %}
+{% block content %}
+<section class="phead"><p class="hello">My work</p><h1 class="ptitle">Projects</h1><p class="lead">Select a project to see how it works.</p></section>
+<section class="sec reveal">
+  <div class="filters"><button class="on" data-f="all">All</button><button data-f="mobile">Mobile</button><button data-f="web">Web</button></div>
+  <div class="grid">
+    {% for p in projects %}
+    <button class="card tilt" data-i="{{ loop.index0 }}" data-cat="{{ p.category.split(' ')[0]|lower }}"><span class="ico">{{ p.icon }}</span><h3>{{ p.title }}</h3><p>{{ p.summary }}</p><small>{{ p.category }}</small></button>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block extra %}
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="box"><button id="close" aria-label="Close">×</button>
+    <img id="m-img" alt="" onerror="this.style.display='none'"><small id="m-cat"></small><h3 id="m-title"></h3>
+    <p id="m-desc"></p><ul id="m-feat"></ul><p class="tech" id="m-tech"></p><div class="actions" id="m-actions"></div><p class="note" id="m-note"></p><div class="demo" id="m-demo"></div>
+  </div>
+</div>
+<script>const PROJECTS = {{ projects|tojson }};</script>
+{% endblock %}

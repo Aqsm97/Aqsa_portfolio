@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}About{% endblock %}
+{% block content %}
+<section class="phead"><p class="hello">Who I am</p><h1 class="ptitle">About me</h1><p class="lead">Computer Science student, developer and problem solver.</p></section>
+<section class="sec reveal">
+  <div class="about">
+    <div class="about-text">
+      <p>I’m a Computer Science student at the University of Sargodha with a strong interest in building software that people actually use. My work ranges from database-driven web systems to a carpooling app published on the Google Play Store.</p>
+      <p>I focus on clean code, thoughtful design and dependable features. I’m open to internships, collaborations and freelance opportunities.</p>
+      <div class="edu tilt"><b>Education</b><span>Bachelor of Computer Science</span><small>University of Sargodha, Pakistan</small></div>
+      <p><a class="btn mag" href="{{ url_for('static', filename='cv/Aqsa_Imtiaz_CV.pdf') }}" download>Download CV</a></p>
+    </div>
+    <ul class="facts">
+      <li class="tilt"><b data-count="7">0</b>Projects completed</li>
+      <li class="tilt"><b data-count="1">0</b>App live on Google Play</li>
+      <li class="tilt"><b data-count="5">0</b>Core technologies</li>
+    </ul>
+  </div>
+</section>
+<section class="sec reveal">
+  <h2 data-scramble>My journey</h2>
+  <div class="tl">
+    <div><b>Foundations</b><p>Learned HTML, CSS and JavaScript to build responsive, interactive pages.</p></div>
+    <div><b>Backend and data</b><p>Moved to Python and MySQL to build systems with real databases behind them.</p></div>
+    <div><b>Real-world apps</b><p>Built school, hostel and library management systems, plus the ShareWay mobile app.</p></div>
+    <div><b>What’s next</b><p>Looking for internships and teams where I can learn from experienced developers and ship real products.</p></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Skills{% endblock %}
+{% block content %}
+<section class="phead"><p class="hello">What I work with</p><h1 class="ptitle">Skills</h1><p class="lead">Languages, tools and strengths I use to build projects.</p></section>
+<section class="sec reveal">
+  <div class="grid">
+    <div class="card tilt"><span class="ico">🎨</span><h3>Frontend</h3><p>HTML, CSS, JavaScript, responsive design and animations.</p></div>
+    <div class="card tilt"><span class="ico">⚙️</span><h3>Backend</h3><p>Python for servers, routes and APIs.</p></div>
+    <div class="card tilt"><span class="ico">🗄️</span><h3>Database</h3><p>MySQL, database design and SQL queries.</p></div>
+    <div class="card tilt"><span class="ico">🤝</span><h3>Professional</h3><p>Problem solving, team work, Git and GitHub.</p></div>
+  </div>
+</section>
+<section class="sec reveal">
+  <h2 data-scramble>Proficiency</h2>
+  <div class="skills">
+    {% for n,v,c,b,t in [("HTML",90,"#F06529","H5","#fff"),("CSS",85,"#2F9BF5","CSS","#fff"),("JavaScript",80,"#F7C948","JS","#1a1a1a"),("Python",82,"#4F9BD9","Py","#fff"),("MySQL",85,"#00A3C4","SQL","#fff"),("Problem Solving",88,"#A78BFA","PS","#fff")] %}
+    <div class="skill" style="--c:{{ c }};--t:{{ t }}"><div class="row"><span class="nm"><i class="bd">{{ b }}</i>{{ n }}</span><span class="pc" data-to="{{ v }}">0%</span></div><div class="bar"><i data-w="{{ v }}"></i></div></div>
+    {% endfor %}
+  </div>
+  <div class="chips"><span>Responsive Design</span><span>Mobile Apps</span><span>Database Design</span><span>Git & GitHub</span><span>Team Work</span></div>
+</section>
+{% endblock %}
